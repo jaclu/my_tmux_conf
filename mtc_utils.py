@@ -14,7 +14,6 @@
 #   get_currency()  - Get local currency as a str, based on public IP#
 #  Provides constants:
 #   HOSTNAME        hostname -s
-#   IS_REMOTE       (bool) if true this is a remote session via mosh/ssh etc
 #   IS_INNER_TMUX   (bool) this runs inside another tmux session
 #   IS_DARWIN       (bool) this system is Darwin (MacOS)
 #   IS_ISH          (bool) this system is the iOS iSH App
@@ -80,7 +79,6 @@ def _get_currency_with_fallback() -> str:
     """Fetch currency from APIs with fallback, order randomized."""
     currency_functions = [
         _get_currency_from_ipwhois,
-        # _get_currency_from_ipapi, # quickly gets rate limited
     ]
 
     # Shuffle to distribute load across endpoints
@@ -119,11 +117,6 @@ def _get_currency_from_ipwhois():
     return _currency_request("https://ipwhois.app/json/", "currency_code")
 
 
-def _get_currency_from_ipapi() -> str:
-    """retrieving currency"""
-    return _currency_request("https://ipapi.co/json")
-
-
 def _get_short_hostname():
     # print(f"><> HOSTNAME_SHORT: {os.getenv("HOSTNAME_SHORT")}")
     for cmd in [
@@ -154,14 +147,6 @@ HOME = os.getenv("HOME") or ""
 if not HOME:
     sys.exit("env HOME not found")
 
-
-#
-# I keep track on if it is a remote session, to be able to figure out if
-# this session is using a limited console like if running on an iSH node.
-# It can also be used to disable unintentionally activated multi-media related
-# plugins. not much point trying to stream audio on a cloud hosted node.
-#
-IS_REMOTE = bool(os.getenv("SSH_CLIENT"))
 
 #
 # I often test things out on a separate tmux instance, that can either run
@@ -204,10 +189,6 @@ K_M_PLUS = "M-+"
 K_M_UNDERSCORE = "M-_"
 K_M_P = "M-P"
 K_M_X = "M-X"
-K_M_H = "M-h"
-K_M_J = "M-j"
-K_M_K = "M-k"
-K_M_L = "M-l"
 
 #
 #  Define some error types

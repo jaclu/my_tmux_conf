@@ -636,9 +636,6 @@ class TmuxConfig:
             raise TmuxConfNotTmuxCommand(f"{tmux_bin} Doesn't seem to be a tmux binary")
 
         vers = VersionCheck(vers_detected=parts[1], vers_requested=vers_requested)
-        # except TmuxConfInvalidTmuxVersion:
-        #     print("{parts[[1]} Doesn't seem to be a valid tmux version")
-        #     return False
         self.tmux_bin = tmux_bin
         # pylint: disable=W0201
         self.vers = vers

@@ -372,17 +372,17 @@ class LimitedKbdSpecialHandling:
     def alternate_key_backtick(self, sequence: str, comment: str = "") -> None:
         self.alt_key_define(sequence, BACKTICK, comment)
 
-    def alternate_key_delete(self, sequence: str, comment: str = "") -> None:
-        self.alt_key_define(sequence, DELETE, comment)
+    # def alternate_key_delete(self, sequence: str, comment: str = "") -> None:
+    #     self.alt_key_define(sequence, DELETE, comment)
 
-    def hash_not_pound(self):
-        sequence = "\\302\\243"
-        self.tc.write(f"""
-            # This keyb sends £ when it should send #
-            {self.tc.opt_server} user-keys[{key_2_uk["#"]}] "{sequence}"
-            bind -N "Send #" -n User{key_2_uk["#"]} send-keys  #
-            """)
-        self.sequence_used.append(sequence)
+    # def hash_not_pound(self):
+    #     sequence = "\\302\\243"
+    #     self.tc.write(f"""
+    #         # This keyb sends £ when it should send #
+    #         {self.tc.opt_server} user-keys[{key_2_uk["#"]}] "{sequence}"
+    #         bind -N "Send #" -n User{key_2_uk["#"]} send-keys  #
+    #         """)
+    #     self.sequence_used.append(sequence)
 
     def alternate_key_euro(self, sequence):
         if self.has_been_handled[EURO]:
@@ -560,7 +560,7 @@ def special_consoles_config(tmux_conf_instance):
         # Here the assumption is usage of the touch-keyb
         mtc_utils.LC_KEYBOARD = KBD_TOUCH
         # <p> c-m = M
-    if mtc_utils.LC_CONSOLE == "iSH":  # and not mtc_utils.IS_REMOTE:
+    if mtc_utils.LC_CONSOLE == "iSH":
         kbd = IshConsole(tmux_conf_instance)
     elif mtc_utils.LC_CONSOLE == "Termux":
         kbd = TermuxConsole(tmux_conf_instance)
