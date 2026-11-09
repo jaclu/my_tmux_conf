@@ -14,7 +14,7 @@ reportMissingImports = "error"
 
 [tool.ruff]
 line-length = 92
-extend-exclude = ["tools/dead-code"]
+extend-exclude = ["tools/dead-code", "whitelist.py"]
 force-exclude = true
 
 [tool.ruff.lint]
