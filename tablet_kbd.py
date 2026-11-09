@@ -372,8 +372,8 @@ class LimitedKbdSpecialHandling:
     def alternate_key_backtick(self, sequence: str, comment: str = "") -> None:
         self.alt_key_define(sequence, BACKTICK, comment)
 
-    def alternate_key_delete(self, sequence: str, comment: str = "") -> None:
-        self.alt_key_define(sequence, DELETE, comment)
+    # def alternate_key_delete(self, sequence: str, comment: str = "") -> None:
+    #     self.alt_key_define(sequence, DELETE, comment)
 
     def hash_not_pound(self):
         sequence = "\\302\\243"

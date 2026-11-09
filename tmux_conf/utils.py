@@ -42,10 +42,10 @@ def expanduser_plus(path: str) -> str:
     return os.path.expanduser(os.path.expandvars(path))
 
 
-def is_executable(cmd: str) -> bool:
-    """check if cmd is executable"""
-    fpath = os.path.expanduser(cmd)
-    return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
+# def is_executable(cmd: str) -> bool:
+#     """check if cmd is executable"""
+#     fpath = os.path.expanduser(cmd)
+#     return os.path.isfile(fpath) and os.access(fpath, os.X_OK)
 
 
 def parse_cmdline(args: list[str]) -> argparse.Namespace:
