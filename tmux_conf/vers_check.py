@@ -62,9 +62,9 @@ class VersionCheck:
         """The version used for generating the config"""
         return self._vers_detected
 
-    # def get_actual(self) -> str:
-    #     """The version of the tmux bin"""
-    #     return self._vers_actual
+    def get_actual(self) -> str:
+        """The version of the tmux bin"""
+        return self._vers_actual
 
     def is_ok(self, vers: int | float | str) -> bool:
         """Checks version vs current tmux environment

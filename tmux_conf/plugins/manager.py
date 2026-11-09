@@ -16,6 +16,7 @@ import shutil
 
 # pylint: disable=import-error
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from ..embeded_scripts import EmbeddedScripts
 from ..vers_check import VersionCheck
@@ -23,13 +24,14 @@ from .deployment import PluginDeployment
 from .display import PluginDisplay
 from .registry import PluginRegistry
 
-# @dataclass
-# class Plugin:
-#     """Handles tmux plugins"""
 
-#     vers_min: str
-#     # plug_def: Callable[[bool], bool]
-#     code: str
+@dataclass
+class Plugin:
+    """Handles tmux plugins"""
+
+    vers_min: str
+    plug_def: Callable[[bool], bool]
+    code: str
 
 
 #

@@ -18,9 +18,9 @@ class TmuxConfNotTmuxCommand(Exception):
         super().__init__(self.message)
 
 
-# class TmuxConfInvalidTmuxVersion(Exception):
-#     """Version is not valid tmux version"""
+class TmuxConfInvalidTmuxVersion(Exception):
+    """Version is not valid tmux version"""
 
-#     def __init__(self, message: str = "Invalid tmux version string") -> None:
-#         self.message = message
-#         super().__init__(self.message)
+    def __init__(self, message: str = "Invalid tmux version string") -> None:
+        self.message = message
+        super().__init__(self.message)
