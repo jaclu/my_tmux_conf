@@ -1,0 +1,6 @@
+{
+    "exclude": [
+        "whitelist.py",
+    ],
+}
+
