@@ -1,5 +1,0 @@
-[FORMAT]
-max-line-length=92
-
-[MASTER]
-disable=R0801

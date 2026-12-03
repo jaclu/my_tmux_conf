@@ -30,3 +30,12 @@ combine-as-imports = true
 
 [tool.ruff.format]
 line-ending = "lf"
+
+[tool.pylint.main]
+ignore = ["whitelist.py"]
+
+[tool.pylint.format]
+max-line-length = 92
+
+[tool.pylint."messages control"]
+disable = ["R0801"]
