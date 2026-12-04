@@ -50,6 +50,7 @@ class T2(SB):  # type: ignore
     if mtc_utils.HNAME_LC in ("jacmac",):
         use_plugin_battery = True
         use_plugin_claude = False
+        use_plugin_packet_loss = True
     elif mtc_utils.HNAME_LC in ("jacpad", "jacaok"):
         use_plugin_packet_loss = True
     elif mtc_utils.HNAME_LC in ("jacmac-ish",):
@@ -206,13 +207,15 @@ class T2(SB):  # type: ignore
 
             if "tmux-packet-loss" in used_plugins:
                 w("""#
-                  # tmux-packet-loss - overrides
-                  #
-                  # Use a different host vs the outer tmux
-                  set -g @packet-loss-ping_host  "1.1.1.1"
+                # tmux-packet-loss - overrides
+                #
+                # Use a different host vs the outer tmux
+                set -g @packet-loss-ping_host  "1.1.1.1"
+                set -g @packet-loss-ping_count 4
+                set -g @packet-loss-history_size 9 # approx 18-21s depending on cpu
 
-                  ## set -g  @packet-loss-log_file  ""  # Use this to disable logging
-                  set -g  @packet-loss-log_file  $HOME/tmp/tmux-packet-loss-t2.log
+                ## set -g  @packet-loss-log_file  ""  # Use this to disable logging
+                set -g  @packet-loss-log_file  $HOME/tmp/tmux-packet-loss-t2.log
                 """)
 
 
