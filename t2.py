@@ -50,7 +50,7 @@ class T2(SB):  # type: ignore
     if mtc_utils.HNAME_LC in ("jacmac",):
         use_plugin_battery = True
         use_plugin_claude = False
-    elif mtc_utils.HNAME_LC in ("jacpad",):
+    elif mtc_utils.HNAME_LC in ("jacpad", "jacaok"):
         use_plugin_packet_loss = True
     elif mtc_utils.HNAME_LC in ("jacmac-ish",):
         use_plugin_claude = False
