@@ -52,8 +52,9 @@ EOF
 log_it() {
     echo "$1"
     [ -n "$f_myt_log" ] && {
-        echo "[$(date '+%F %T')] $1" >>"$f_myt_log" || {
-            echo "ERROR: Failed to log output to: $f_myt_log" >/dev/stderr
+        _s=$(date '+%F %T')
+        echo "[$_s] $1" >>"$f_myt_log" || {
+            echo "ERROR: Failed to log output to: $f_myt_log" >&2
             exit "$ERROR_AFTER_DISPLAYING_MSG"
         }
     }
@@ -86,7 +87,7 @@ error_msg() {
 run_cmd() {
     # log_it "run_cmd($*)"
     # Used to run a command, log output and report exit code of operation
-    _c="$(eval "$1" 2>&1)"
+    _c=$(eval "$1" 2>&1)
     ex_code="$?"
     log_it "$_c"
     return "$ex_code"
@@ -100,7 +101,8 @@ is_fs_chrooted() {
     # so lets pretend for now chroot does not happen on ish
     [ -d /proc/ish ] && return 1
 
-    [ "$(uname -s)" != "Linux" ] && return 1 # can only chroot this on Linux
+    _s=$(uname -s)
+    [ "$_s" != "Linux" ] && return 1 # can only chroot this on Linux
     ! grep -q " / / " /proc/self/mountinfo
 }
 
@@ -111,7 +113,8 @@ is_fs_chrooted() {
 #---------------------------------------------------------------
 
 get_tmux_vers() {
-    tmux_vers="$($TMUX_BIN -V | cut -d ' ' -f 2)"
+    tmux_vers=$($TMUX_BIN -V) || tmux_vers="0.0"
+    tmux_vers=${tmux_vers#* }
 }
 
 define_socket() {
@@ -120,7 +123,7 @@ define_socket() {
         return # already assigned
     }
 
-    socket="$(id -u)"
+    socket=$(id -u)
     is_fs_chrooted && socket="${socket}-chr"
     if [ "$t2_env" = 1 ]; then
         [ -z "$d_t2" ] && error_msg "d_t2 undefined"
@@ -136,7 +139,7 @@ asdf_tmux_find() {
     # lbl_3 "asdf_tmux_find()"
     command -v asdf >/dev/null || error_msg "asdf not available"
 
-    TMUX_BIN="$(asdf which tmux 2>/dev/null)"
+    TMUX_BIN=$(asdf which tmux 2>/dev/null)
     case "$TMUX_BIN" in
         "$HOME/.asdf/"*)
             _tmux_dir=${TMUX_BIN%/*}
@@ -168,26 +171,30 @@ asdf_scan() {
         [ "$t2_env" = 1 ] || {
             error_msg "Changing asdf tmux version can only be done in T2_ENV mode"
         }
-        [ "$(pwd)" != "$d_t2" ] && {
+        _s=$(pwd)
+        [ "$_s" != "$d_t2" ] && {
             error_msg "asdf_scan() T2_ENV folder not pwd"
         }
 
-        # shellcheck disable=SC2009  # in this case ps -e is preferable
-        if ps -e -o args= | grep -q "[t]mux -L $socket"; then
-            log_it "Found tmux using $socket when redefining tmux bin"
-            printf "Continue, first shutting down existing tmux on this socket? [y/N]"
-            IFS= read -r answer
-            case "$answer" in
-                [yY]) ;; # continue
-                *)
-                    echo "Aborted."
-                    exit "$ERROR_AFTER_DISPLAYING_MSG"
-                    ;;
-            esac
-            kill_tmux || {
-                error_msg "Failed to kill existing tmux using socket: $socket"
-            }
-        fi
+        _ps_out=$(ps -e -o args=) || error_msg "Failed to list processes"
+        case "$_ps_out" in
+            *"tmux -L $socket"*)
+                log_it "Found tmux using $socket when redefining tmux bin"
+                printf "Continue, first shutting down existing tmux on this socket? [y/N]"
+                IFS= read -r answer
+                case "$answer" in
+                    [yY]) ;; # continue
+                    *)
+                        echo "Aborted."
+                        exit "$ERROR_AFTER_DISPLAYING_MSG"
+                        ;;
+                esac
+                kill_tmux || {
+                    error_msg "Failed to kill existing tmux using socket: $socket"
+                }
+                ;;
+            *) ;; # no tmux running on this socket
+        esac
 
         [ "$asdf_version_requested" = "-" ] && {
             rm -f ~/t2/.tool-versions
@@ -199,7 +206,9 @@ asdf_scan() {
             # shellcheck disable=SC2154  # ASDF_OLD_STYLE defined in dot-files
             if [ "$ASDF_OLD_STYLE" = 1 ]; then
                 asdf local tmux "$asdf_version_requested" || {
-                    error_msg "Failed to set old style asdf tmux version to: $asdf_version_requested"
+                    _s="Failed to set old style asdf tmux version to:"
+                    _s="$_s $asdf_version_requested"
+                    error_msg "$_s"
                 }
             else
                 asdf set tmux "$asdf_version_requested" || {
@@ -211,7 +220,8 @@ asdf_scan() {
                 ASDF_BIN_DIR="$ASDF_DATA_DIR/installs/tmux/$asdf_version_requested/bin"
                 _tmux_bin="$ASDF_BIN_DIR"/tmux
                 if [ ! -x "$_tmux_bin" ]; then
-                    error_msg "Requested asdf tmux version not installed: $asdf_version_requested"
+                    _s="Requested asdf tmux version not installed: $asdf_version_requested"
+                    error_msg "$_s"
                 fi
             }
         }
@@ -233,7 +243,7 @@ select_tmux_bin() {
     [ -n "$asdf_version_requested" ] && {
         error_msg "Attemptiong to set asdf tmux version, when no asdf env is available"
     }
-    TMUX_BIN="$(command -v tmux)"
+    TMUX_BIN=$(command -v tmux)
     if [ -n "$TMUX_BIN" ]; then
         return
     fi
@@ -261,12 +271,12 @@ define_tmux_env() {
     #  on the host
     #
     get_tmux_vers
-    # tmux_vers=${tmux_vers##next-}                 # Remove leading "next-" if present
-    # tmux_vers=${tmux_vers%%-rc*}                  # Remove trailing "-rc" and anything after
+    # tmux_vers=${tmux_vers##next-         # Remove leading "next-" if present
+    # tmux_vers=${tmux_vers%%-rc*}         # Remove trailing "-rc" and anything after
 
     [ -z "$socket" ] && define_socket
 
-    # shellcheck disable=SC2154
+    # shell check disable=SC2154
     if echo "$TMUX" | grep -q "$socket" \
         || echo "$TMUX_OUTER" | grep -q "$socket"; then
 
@@ -291,14 +301,27 @@ chk_incompatible_socket() {
     # verssion will just be mentioned in the path if it is a asdf tmux or similar
     # so the typical basic paths are excluded from this check
     #
-    # ps ax | grep "$socket_identifier" | grep -qv -e /usr/bin/tmux -e /usr/local/bin/tmux -e "$tmux_vers" -e grep && {
-    #
-    #  shellcheck disable=SC2009
-    #ps ax | grep "$socket_identifier" | grep -i asdf | grep -v -e "$tmux_vers" -e grep && {
-    other_versions_running="$(ps ax | grep "$socket_identifier" | grep -v -e " $TMUX_BIN" -e grep -e real/tmux)"
+    _ps_out=$(ps ax) || {
+        error_msg "Failed to list processes"
+    }
+    other_versions_running=$(
+        while IFS= read -r _line; do
+            case "$_line" in
+                *"$socket_identifier"*)
+                    case "$_line" in
+                        *" $TMUX_BIN"* | *real/tmux*) ;; # default path tmux, skip
+                        *) printf '%s\n' "$_line" ;;
+                    esac
+                    ;;
+                *) ;; # not using this socket
+            esac
+        done <<EOT
+$_ps_out
+EOT
+    )
     if [ -n "$other_versions_running" ]; then
         #region socket warning
-        #  shellcheck disable=SC2009
+        #  shell check disable=SC2009
         log_it "
 WARNING: It seems instances for version other than $tmux_vers are using socket: $socket
 
@@ -320,7 +343,7 @@ not_source_asdf_if_found() {
     # try each param, and source the first found in the FS
     while [ -n "$1" ]; do
         if [ -f "$1" ]; then
-            # ASDF_DIR="$(dirname "$(realpath "$1")")"
+            # ASDF_DIR=$(dirname "$(realpath "$1")")
             #  shellcheck source=/dev/null
             . "$1"
             return 0 # true
@@ -353,7 +376,7 @@ is_tmux_ses_running() {
 
 is_tmux_cli_connected() {
     # lbl_3 "is_tmux_cli_connected() $TMUX_BIN"
-    if [ -n "$($TMUX_BIN -L "$socket" list-clients)" ]; then
+    if [ -n "$($TMUX_BIN -L "$socket" list-clients || true)" ]; then
         # lbl_2 "was connected"
         return 0
     else
@@ -374,8 +397,15 @@ drop_other_clients() {
         log_it "Detaching other clients currently using:"
         log_it "    $TMUX_BIN [$tmux_vers]"
         log_it "    socket: $socket"
-        $TMUX_BIN -L "$socket" list-clients | cut -d: -f 1 \
-            | xargs -I{} "$TMUX_BIN" -L "$socket" detach-client -t {}
+
+        _clients=$($TMUX_BIN -L "$socket" list-clients) # failure = no server = no clients
+        while IFS= read -r _line; do
+            [ -n "$_line" ] || continue # empty input still yields one empty line
+            # client may have left since listing
+            "$TMUX_BIN" -L "$socket" detach-client -t "${_line%%:*}" >/dev/null 2>&1
+        done <<EOT
+$_clients
+EOT
     }
     # lbl_3 "detach done"
 }
@@ -438,15 +468,6 @@ start_tmux() {
         run_cmd "$TMUX_BIN -L $socket -f '$conf_file' $tmux_params"
     fi
 
-    # lbl_1 "><> will run $TMUX_BIN"
-    # # shellcheck disable=SC2086
-    # _c="$(eval "$TMUX_BIN" -L "$socket" -f "$conf_file" $tmux_params 2>&1)"
-
-    # # shellcheck disable=SC2086
-    # # _c="$(PATH="$tmux_dir:$PATH" eval "$TMUX_BIN" -L "$socket" -f "$conf_file" $tmux_params 2>&1)"
-
-    # ex_code="$?"
-    # log_it "$_c"
     [ "$ex_code" != 0 ] && error_msg "tmux exit code: $ex_code"
 }
 
@@ -469,17 +490,25 @@ kill_tmux() {
     # Normally this should be enough, sometimes when there are conflicting
     # tmux versions present, it can fail reporting lost server,
     # then use more primitive methods
-    pids="$(pgrep -f "$socket_identifier")"
+    pids=$(pgrep -f "$socket_identifier")
     if [ -n "$pids" ]; then
         lbl_1 "tmux kill-server failed, trying to kill by pid"
-        pgrep -f "$socket_identifier" | xargs kill || {
-            error_msg "Failed to kill tmux using socket: $socket_identifier"
-        }
-        pgrep -f "$socket_identifier" >/dev/null && {
-            lbl_2 "Failed when using normal kill, attempting kill -9"
-            pgrep -f "$socket_identifier" | xargs kill -9 || {
+        _pids=$(pgrep -f "$socket_identifier")
+        if [ -n "$_pids" ]; then
+            # shell check disable=SC2086  # intentional: split PID list into separate args
+            kill "$_pids" || {
                 error_msg "Failed to kill tmux using socket: $socket_identifier"
             }
+        fi
+        pgrep -f "$socket_identifier" >/dev/null && {
+            lbl_2 "Failed when using normal kill, attempting kill -9"
+            _pids=$(pgrep -f "$socket_identifier")
+            if [ -n "$_pids" ]; then
+                # shell check disable=SC2086 # intentional: split PID list into separate args
+                kill -9 "$_pids" || {
+                    error_msg "Failed to kill tmux using socket: $socket_identifier"
+                }
+            fi
         }
         pgrep -f "$socket_identifier" >/dev/null && error_msg "Process remains: $pids"
         lbl_1 "Killed: $pids"
@@ -505,7 +534,7 @@ get_location_my_tmux_conf() {
         exit "$ERROR_AFTER_DISPLAYING_MSG"
     }
 
-    my_tmux_conf_location="$(cat "$f_destination")"
+    my_tmux_conf_location=$(cat "$f_destination")
     [ ! -d "$my_tmux_conf_location" ] && {
         log_it "Location of my_tmux_conf repo incorrect, go to repo folder"
         log_it "and run ./deploy to solve his"
@@ -525,7 +554,8 @@ create_tmux_conf() {
     lbl_2 "Using tmux: $TMUX_BIN [$tmux_vers]"
 
     # py_venv_activate
-    lbl_4 "Using Python: $(command -v python3)"
+    _s=$(command -v python3) || error_msg "No Python found"
+    lbl_4 "Using Python: $_s"
 
     cmd="$profile -r -t $TMUX_BIN \"$conf_file\""
     [ "$t2_env" = 1 ] && cmd="T2_ENV=1 $cmd"
@@ -569,7 +599,14 @@ find_host_profile() {
     #
     #  Hostname profiles are named as lowercased hostname -s with suffix .py
     #
-    _p="$(hostname -s | tr '[:upper:]' '[:lower:]').py"
+    _h=$(hostname -s) || {
+        error_msg "Failed to get short hostname"
+    }
+    _p=$(tr '[:upper:]' '[:lower:]' <<EOT
+$_h
+EOT
+    )
+    _p="$_p.py"
 
     #
     #  Step 2 check user supplied hostnames folder
@@ -599,7 +636,7 @@ tmux_2() {
     # Ensure base folder for t2 env exists
     mkdir -p "$d_t2" || error_msg "Failed to mkdir $d_t2"
 
-    # shellcheck disable=SC2154
+    # shell check disable=SC2154
     [ -f "$d_t2"/.tool-versions ] && [ -n "$SSH_CLIENT" ] && {
         # on ssh/mosh machines with a local tmux version, tmux
         # instacraches when anything is selected in tmux if clipboard is not off
@@ -607,7 +644,7 @@ tmux_2() {
         export TMUX_NO_CLIPBOARD=1
     }
 
-    profile="$(realpath "$profile")" # make it survive the cd
+    profile=$(realpath "$profile") # make it survive the cd
 
     #
     #  run from this location to pick up alternate tmux versions
@@ -622,7 +659,7 @@ tmux_2() {
 #
 #===============================================================
 
-# d_repo="$(dirname "$0")"
+# d_repo=$(dirname "$0")
 d_initial="$PWD" #  original pwd, will switch back to it before starting tmux
 d_t2="$HOME/t2"
 
@@ -681,7 +718,9 @@ while [ -n "$1" ]; do
             ;;
         "-k") kill_tmux=true ;;
         "-q")
-            [ -n "$asdf_version_requested" ] && error_msg "'-a ver' and '-q' Can not be combined"
+            [ -n "$asdf_version_requested" ] && {
+                error_msg "'-a ver' and '-q' Can not be combined"
+            }
             quick_mode=true
             ;;
         "-s") single_session=false ;;

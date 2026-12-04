@@ -17,7 +17,7 @@
 # sent through
 #
 
-d_base="$(dirname "$(dirname "$(realpath "$0")")")"
+d_base=$(dirname "$(dirname "$(realpath "$0" || true)")")
 
 [ "$1" = "-V" ] && {
     echo "tmux $(basename "$d_base")"

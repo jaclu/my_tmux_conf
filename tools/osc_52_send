@@ -7,5 +7,9 @@
 #
 #  Pipe to this in order to send back data through OSC 52
 #
-# shellcheck disable=SC2059
-printf "\033]52;c;$(base64 | tr -d '\r\n')\a"
+_b64=$(base64) || exit 1
+_b64=$(tr -d '\r\n' <<EOT
+$_b64
+EOT
+)
+printf '\033]52;c;%s\a' "$_b64"

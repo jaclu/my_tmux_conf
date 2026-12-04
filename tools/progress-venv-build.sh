@@ -8,7 +8,7 @@ f_destination="$HOME"/.config/my_tmux_conf_location
     exit 1
 }
 
-my_tmux_conf_location="$(cat "$f_destination")"
+my_tmux_conf_location=$(cat "$f_destination")
 [ ! -d "$my_tmux_conf_location" ] && {
     echo "Location of my_tmux_conf repo incorrect, go to repo folder"
     echo "and run ./deploy to solve his"
@@ -33,9 +33,11 @@ echo "so give it time..."
 echo "Expected results when completed (they might go higher during the process)"
 echo "are approximately:"
 
-if [ "$(uname -o)" = "Android" ]; then
+_uname_o=$(uname -o)
+_uname_s=$(uname -s)
+if [ "$_uname_o" = "Android" ]; then
     echo "  size  31M  -  file count: 1520"
-elif [ "$(uname -s)" = "Linux" ] || [ "$(uname -s)" = "Darwin" ]; then
+elif [ "$_uname_s" = "Linux" ] || [ "$_uname_s" = "Darwin" ]; then
     echo "  size: 13M  -  file count:  999"
 fi
 echo
@@ -43,9 +45,13 @@ echo
 d_venv="$my_tmux_conf_location"/.venv
 while true; do
     if [ -d "$d_venv" ]; then
-        printf "size: %s   -  file count:  %s\n" \
-            "$(du -sh "$d_venv" | cut -f1)" \
-            "$(find "$d_venv" | wc -l)"
+        _du=$(du -sh "$d_venv")
+        _files=$(find "$d_venv")
+        _count=$(wc -l <<EOT
+$_files
+EOT
+        )
+        printf "size: %s   -  file count:  %s\n" "${_du%%[[:space:]]*}" "$_count"
     else
         echo "Not present ATM: $d_venv"
     fi
