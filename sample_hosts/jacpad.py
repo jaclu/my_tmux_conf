@@ -45,10 +45,6 @@ class JacPad(IshHostWithStyle):
     # to have a multitude of sessions to kee track of
     use_plugin_session_wizard = False
 
-    # I often work remotely on this one, so link quality monitoring
-    # is worth the resources it uses
-    use_plugin_packet_loss = True
-
 
 if __name__ == "__main__":
     JacPad().run()

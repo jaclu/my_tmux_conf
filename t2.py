@@ -47,19 +47,21 @@ class T2(SB):  # type: ignore
     use_plugin_session_wizard = False
     use_plugin_suspend = False
 
+    use_plugin_packet_loss = False
+
     if mtc_utils.HNAME_LC in ("jacmac",):
         use_plugin_battery = True
         use_plugin_claude = False
         use_plugin_packet_loss = True
-    elif mtc_utils.HNAME_LC in ("jacpad", "jacaok"):
-        use_plugin_packet_loss = True
     elif mtc_utils.HNAME_LC in ("jacmac-ish",):
         use_plugin_claude = False
-    elif mtc_utils.HNAME_LC in ("jacdroid",):
-        use_plugin_packet_loss = True
+    elif mtc_utils.IS_TERMUX:
         # Can be used on Termux but NOT on iSH
         force_plugin_continuum = True
         use_plugin_resurrect = True
+    if mtc_utils.IS_ISH or mtc_utils.IS_TERMUX:
+        # Assume they are moveable, thus victims of varying wifi/mobile connection
+        use_plugin_packet_loss = True
 
     def plugin_menus(self) -> list:  # 1.5
         #

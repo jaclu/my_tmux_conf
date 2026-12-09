@@ -41,9 +41,6 @@ class JacDroid(SB):
     # defaults skipped
     use_plugin_mouse_swipe = False
 
-    # optionals selected
-    use_plugin_packet_loss = True
-
 
 if __name__ == "__main__":
     JacDroid().run()
