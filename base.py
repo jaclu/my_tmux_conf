@@ -1279,6 +1279,7 @@ class BaseConfig(TmuxConfig):
         #  When saved with escape code, less/most fails to display
         #  cat/bat history-file will display the included colors correctly.
         #
+        note = "Save history to prompted file name"
         w = self.write
 
         if self.vers_ok(2.0):  # define -S param for capture-pane
@@ -1289,20 +1290,21 @@ class BaseConfig(TmuxConfig):
             scroll_back = "-32768"  # max scrollback for 1.5
 
         if self.vers_ok(1.5):
-            # capture-pane in 1.4 can't save the history, so not used
-            s = 'bind -N "Save history to prompted file name (no escapes)"  M-h  '
-            s += 'command-prompt -p "save history (no escapes) to:" '
-            s += '-I "$TMPDIR"/tmux.history'
-            w(f"""
-            {s} "capture-pane -S {scroll_back} \\; save-buffer %1 \\; delete-buffer"
-              """)
+            no_esc = "(no escapes)"
+            w(
+                trim_ws=False,
+                cmd=f"""bind -N "{note} {no_esc}"        M-h  \\
+    command-prompt -p "save history {no_esc} to:" -I $TMPDIR/tmux.history \\
+    "capture-pane -S {scroll_back} \\; save-buffer %1 \\; delete-buffer" """,
+            )
 
         if self.vers_ok(1.8):
+            inc_esc = "(includes escapes)"
             w(
-                'bind -N "Save history to prompted file name (includes escapes)"  '
-                'M-e  command-prompt -p "save history (includes escapes) to:" '
-                f'-I "$TMPDIR/tmux-e.history" "capture-pane -S {scroll_back} -e \\; '
-                'save-buffer %1 \\; delete-buffer"'
+                trim_ws=False,
+                cmd=f"""bind -N "{note} {inc_esc}"  M-e \\
+    command-prompt -p "save history {inc_esc} to:" -I $TMPDIR/tmux-e.history \\
+    "capture-pane -S {scroll_back} -e \\; save-buffer %1 \\; delete-buffer" """,
             )
 
     def handle_buffers(self):
@@ -1839,14 +1841,17 @@ if-shell -F '#{||:#{==:#{window_panes},1},#{!=:#{window_zoomed_flag},#{@zoom-sta
         w("""#   Displays defined plugins by calling app defining this env with -p2
           #   First enabling my_tmux_conf venv if present""")
         w(
-            f'bind -N "{self.muc_non_default_value(mtc_utils.K_M_P)}'
-            f'List all plugins defined"  {self.muc_keys[mtc_utils.K_M_P]}  '
-            'run-shell "'
-            '$TMUX_BIN display-message \\"Generating plugin list\\" \\; '
-            # 1st load venv if used
-            f"[ -d {repo_dir}/.venv ] && . {repo_dir}/.venv/bin/activate \\; "
-            f"{__main__.__file__} -t $TMUX_BIN -p2 '{self.conf_file}'"
-            '"'
+            trim_ws=False,
+            cmd=f"""bind -N \\
+    "{self.muc_non_default_value(mtc_utils.K_M_P)}List all plugins defined" \\
+    {self.muc_keys[mtc_utils.K_M_P]} \\
+    run-shell "$TMUX_BIN display-message 'Generating plugin list' \\;  \\
+    [ -d {repo_dir}/.venv ] && \\
+    . {repo_dir}/.venv/bin/activate \\;  \\
+    {__main__.__file__} \\
+    -t $TMUX_BIN -p2 '{self.conf_file}' \\; \\
+    $TMUX_BIN display-message ''"
+        """,
         )
 
     def auc_kill_tmux_server(self):  # used by iSH Console
