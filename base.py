@@ -695,6 +695,7 @@ class BaseConfig(TmuxConfig):
         w("""
         #
         # bindings for Floating Panes and display-popup
+        #   Looks like display-popup might no longer be available in 3.9...
         #""")
 
         if key_floating_pane:
