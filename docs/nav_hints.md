@@ -48,7 +48,7 @@ For actions not available without the M-key, use tmux-menus
 - entire screen (window) split : Prefix M-HJKL
 - save history with escapes : Prefix M-e
 - save history no escapes : Prefix M-h
-- Clear screen and history: M-l
+- Clear screen and history: Prefix M-l and M-l
 
 ### (M-) Window
 
