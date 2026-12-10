@@ -1015,7 +1015,7 @@ class BaseConfig(TmuxConfig):
               """)
 
         if self.vers_ok(0.9):
-            s = 'bind -N "Kill pane in focus"      x    confirm-before'
+            s = 'bind -N "Kill pane in focus"  x  confirm-before'
             if self.vers_ok(1.5):
                 s += ' -p "kill-pane #T (#P)? (y/n)"'
             w(f"{s} kill-pane")
@@ -1027,9 +1027,13 @@ class BaseConfig(TmuxConfig):
         #  back into history.
         #
         if self.vers_ok(1.2):
+            note = "Clear history & screen"
             cmd = "send-keys C-l \\; run-shell 'sleep 0.1' \\; clear-history"
-            w(f"bind -N 'Clear history & screen' -n M-l  {cmd}")
-
+            w(f"bind -N '{note} - M-l'       M-l  \\")
+            w(trim_ws=False, cmd=f"    {cmd}")
+            w(f"bind -N '{note} - P+M-l' -n  M-l  \\")
+            w(trim_ws=False, cmd=f"    {cmd}")
+        w()
         self.save_history()
 
         #
