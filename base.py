@@ -646,14 +646,16 @@ class BaseConfig(TmuxConfig):
         if not self.tablet_keyb:  # tablet keyboards has their own euro key handling
             self.alternate_key_euro()
 
+        do_action = f'source-file "{self.conf_file}"'
         if self.vers_ok(1.0):
-            show_action = f'\\; display-message "{self.conf_file} sourced"'
+            do_action = f"{do_action} \\; \\"
+            show_action = f'display-message "{self.conf_file} sourced"'
         else:
             show_action = ""
-        w(
-            f'bind -N  "Source {self.conf_file}"  R  source-file '
-            f'"{self.conf_file}" {show_action}'
-        )
+        w(f'bind -N  "Source {self.conf_file}"  R  \\')
+        w(trim_ws=False, cmd=f"    {do_action}")
+        if show_action:
+            w(trim_ws=False, cmd=f"    {show_action}")
 
         self.floats_and_popups(key_floating_pane="*", key_lazygit="G", key_yazi="Y")
         self.auc_display_plugins_used()
