@@ -304,21 +304,24 @@ chk_incompatible_socket() {
     _ps_out=$(ps ax) || {
         error_msg "Failed to list processes"
     }
-    other_versions_running=$(
-        while IFS= read -r _line; do
-            case "$_line" in
-                *"$socket_identifier"*)
-                    case "$_line" in
-                        *" $TMUX_BIN"* | *real/tmux*) ;; # default path tmux, skip
-                        *) printf '%s\n' "$_line" ;;
-                    esac
-                    ;;
-                *) ;; # not using this socket
-            esac
-        done <<EOT
-$_ps_out
-EOT
-    )
+    # shellcheck disable=SC2009 # can't use pgrep here
+    other_versions_running="$(ps ax | grep "$socket_identifier" | grep -v -e " $TMUX_BIN" -e grep -e real/tmux)"
+    #     other_versions_running=$(
+    #         while IFS= read -r _line; do
+    #             case "$_line" in
+    #                 *"$socket_identifier"*)
+    #                     case "$_line" in
+    #                         *" $TMUX_BIN"* | *real/tmux*) ;; # default path tmux, skip
+    #                         *) printf '%s\n' "$_line" ;;
+    #                     esac
+    #                     ;;
+    #                 *) ;; # not using this socket
+    #             esac
+    #         done <<EOT
+    # $_ps_out
+    # EOT
+    #     )
+
     if [ -n "$other_versions_running" ]; then
         #region socket warning
         #  shell check disable=SC2009
