@@ -1846,6 +1846,8 @@ if-shell -F '#{||:#{==:#{window_panes},1},#{!=:#{window_zoomed_flag},#{@zoom-sta
         repo_dir = os.path.dirname(__file__)
         w("""#   Displays defined plugins by calling app defining this env with -p2
           #   First enabling my_tmux_conf venv if present""")
+        # Second empty display-message is needed for backwards compatibility
+        # -d delay isn't available until 3.2
         w(
             trim_ws=False,
             cmd=f"""bind -N \\
