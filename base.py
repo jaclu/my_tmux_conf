@@ -646,16 +646,14 @@ class BaseConfig(TmuxConfig):
         if not self.tablet_keyb:  # tablet keyboards has their own euro key handling
             self.alternate_key_euro()
 
-        do_action = f'source-file "{self.conf_file}"'
         if self.vers_ok(1.0):
-            do_action = f"{do_action} \\; \\"
-            show_action = f'display-message "{self.conf_file} sourced"'
+            show_action = f'\\; display-message "{self.conf_file} sourced"'
         else:
             show_action = ""
-        w(f'bind -N  "Source {self.conf_file}"  R  \\')
-        w(trim_ws=False, cmd=f"    {do_action}")
-        if show_action:
-            w(trim_ws=False, cmd=f"    {show_action}")
+        w(
+            f'bind -N  "Source {self.conf_file}"  R  source-file '
+            f'"{self.conf_file}" {show_action}'
+        )
 
         self.floats_and_popups(key_floating_pane="*", key_lazygit="G", key_yazi="Y")
         self.auc_display_plugins_used()
@@ -1031,10 +1029,8 @@ class BaseConfig(TmuxConfig):
         if self.vers_ok(1.2):
             note = "Clear history & screen"
             cmd = "send-keys C-l \\; run-shell 'sleep 0.1' \\; clear-history"
-            w(f"bind -N '{note} - M-l'       M-l  \\")
-            w(trim_ws=False, cmd=f"    {cmd}")
-            w(f"bind -N '{note} - P+M-l' -n  M-l  \\")
-            w(trim_ws=False, cmd=f"    {cmd}")
+            w(f"bind -N '{note} - M-l'       M-l  {cmd}")
+            w(f"bind -N '{note} - P+M-l' -n  M-l  {cmd}")
         w()
         self.save_history()
 
@@ -1296,21 +1292,22 @@ class BaseConfig(TmuxConfig):
             scroll_back = "-32768"  # max scrollback for 1.5
 
         if self.vers_ok(1.5):
+            # capture-pane in 1.4 can't save the history, so not used
             no_esc = "(no escapes)"
-            w(
-                trim_ws=False,
-                cmd=f"""bind -N "{note} {no_esc}"        M-h  \\
-    command-prompt -p "save history {no_esc} to:" -I $TMPDIR/tmux.history \\
-    "capture-pane -S {scroll_back} \\; save-buffer %1 \\; delete-buffer" """,
-            )
+            note = f"{note} {no_esc}"
+            s = f'bind -N "{note}"  M-h  '
+            s += f'command-prompt -p "Save history {no_esc} to:" '
+            s += '-I "$TMPDIR"/tmux.history'
+            w(f'{s} "capture-pane -S {scroll_back} \\; save-buffer %1 \\; delete-buffer"')
 
         if self.vers_ok(1.8):
             inc_esc = "(includes escapes)"
+            note = f"{note} {inc_esc}"
             w(
-                trim_ws=False,
-                cmd=f"""bind -N "{note} {inc_esc}"  M-e \\
-    command-prompt -p "save history {inc_esc} to:" -I $TMPDIR/tmux-e.history \\
-    "capture-pane -S {scroll_back} -e \\; save-buffer %1 \\; delete-buffer" """,
+                f'bind -N "{note}"  M-e  '
+                f'command-prompt -p "Save history {inc_esc} to:" '
+                f'-I "$TMPDIR/tmux-e.history" "capture-pane -S {scroll_back} -e \\; '
+                'save-buffer %1 \\; delete-buffer"'
             )
 
     def handle_buffers(self):
@@ -1849,17 +1846,15 @@ if-shell -F '#{||:#{==:#{window_panes},1},#{!=:#{window_zoomed_flag},#{@zoom-sta
         # Second empty display-message is needed for backwards compatibility
         # -d delay isn't available until 3.2
         w(
-            trim_ws=False,
-            cmd=f"""bind -N \\
-    "{self.muc_non_default_value(mtc_utils.K_M_P)}List all plugins defined" \\
-    {self.muc_keys[mtc_utils.K_M_P]} \\
-    run-shell "$TMUX_BIN display-message 'Generating plugin list' \\;  \\
-    [ -d {repo_dir}/.venv ] && \\
-    . {repo_dir}/.venv/bin/activate \\;  \\
-    {__main__.__file__} \\
-    -t $TMUX_BIN -p2 '{self.conf_file}' \\; \\
-    $TMUX_BIN display-message ''"
-        """,
+            f'bind -N "{self.muc_non_default_value(mtc_utils.K_M_P)}'
+            f'List all plugins defined"  {self.muc_keys[mtc_utils.K_M_P]}  '
+            'run-shell "'
+            "$TMUX_BIN display-message 'Generating plugin list' \\; "
+            # 1st load venv if used
+            f"[ -d {repo_dir}/.venv ] && . {repo_dir}/.venv/bin/activate \\; "
+            f"{__main__.__file__} -t $TMUX_BIN -p2 '{self.conf_file}' \\; "
+            "$TMUX_BIN display-message ''"
+            '"'
         )
 
     def auc_kill_tmux_server(self):  # used by iSH Console
