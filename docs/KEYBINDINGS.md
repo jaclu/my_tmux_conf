@@ -38,7 +38,7 @@ dependent actions.
 | `<p> B`             |             |               | Choose paste buffer(-s)             |
 | `<p> M-e`           |             |               | Save history to file (with escapes) |
 | `<p> M-h`           |             |               | Save history to file (no escapes)   |
-| `<p> M-l`           |             |               | Clear history & screen              |
+|                     | `M-l`       |               | Clear history & screen              |
 | `<p> s`             |             |               | Set pane size (w x h)               |
 |                     |             |               |                                     |
 | `<p> *`             |             |               | Create floating pane (3.7)          |
