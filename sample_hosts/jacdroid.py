@@ -38,9 +38,10 @@ from sb.sb_ish import SB  # noqa: E402 # can't be at top
 class JacDroid(SB):
     """Definitions for host jacdroid"""
 
+    use_plugin_packet_loss = True
+
     # defaults skipped
     use_plugin_mouse_swipe = False
-
 
 if __name__ == "__main__":
     JacDroid().run()
