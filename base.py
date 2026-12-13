@@ -1030,8 +1030,7 @@ class BaseConfig(TmuxConfig):
         if self.vers_ok(1.2):
             note = "Clear history & screen"
             cmd = "send-keys C-l \\; run-shell 'sleep 0.1' \\; clear-history"
-            w(f"bind -N '{note} - M-l'       M-l  {cmd}")
-            w(f"bind -N '{note} - P+M-l' -n  M-l  {cmd}")
+            w(f"bind -N '{note}'  M-l  {cmd}")
         w()
         self.save_history()
 
