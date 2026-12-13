@@ -2,6 +2,11 @@
 
 myt -2 fails to do kill
 
+## Using \ to avoid long lines
+
+Was introduced prerry late (3.2 ?) so causes errors when running older versions
+for compatibility tests. Should be documented somewhere easy to find.
+
 ## Clipboard
 
 current config works for 3.4 and up
